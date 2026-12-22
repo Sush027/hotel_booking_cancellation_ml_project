@@ -93,7 +93,6 @@ To ensure the model works in real-world deployment **at the time of booking**, t
 * **Interpretability:** Hotel operations teams need actionable signals (`lead_time`, `deposit_type`, `market_segment`) rather than abstract principal components.
 * **Mixed Data Types:** Most features are categorical, and tree-based ensembles (`Random Forest`, `XGBoost`) handle non-linear interactions natively without PCA.
 
-![Feature Importance](feature_importance.png)
 
 ---
 
