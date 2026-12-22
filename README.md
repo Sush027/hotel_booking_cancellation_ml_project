@@ -74,12 +74,10 @@ All models are evaluated using **5-fold Stratified Cross-Validation** on the tra
 
 | Model | CV ROC-AUC | CV Precision | CV Recall | CV F1 | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Dummy (Most Frequent)** | `—` | `—` | `—` | `—` | Baseline floor |
-| **Logistic Regression** | `—` | `—` | `—` | `—` | Linear baseline (`class_weight="balanced"`) |
-| **Random Forest** | `—` | `—` | `—` | `—` | Bagged tree ensemble (`max_depth=16`) |
-| **XGBoost** | `—` | `—` | `—` | `—` | Primary candidate (gradient boosted trees) |
-
-> *Run Cell 14 and Cell 16 in `hotel_booking_cancellation.ipynb` and replace `—` with your exact logged CV and held-out test metrics.*
+| **Dummy (Most Frequent)** | `0.5000` | `0.0000` | `0.0000` | `0.0000` | Baseline floor |
+| **Logistic Regression** | `0.8306` | `0.5193` | `0.7715` | `	0.6208` | Linear baseline (`class_weight="balanced"`) |
+| **Random Forest** | `0.8837` | `0.7510	` | `0.5183` | `0.6133` | Bagged tree ensemble (`max_depth=16`) |
+| **XGBoost** | `0.8967` | `0.7354` | `0.6184` | `0.6718` | Primary candidate (gradient boosted trees) |
 
 ---
 
@@ -95,7 +93,7 @@ To ensure the model works in real-world deployment **at the time of booking**, t
 * **Interpretability:** Hotel operations teams need actionable signals (`lead_time`, `deposit_type`, `market_segment`) rather than abstract principal components.
 * **Mixed Data Types:** Most features are categorical, and tree-based ensembles (`Random Forest`, `XGBoost`) handle non-linear interactions natively without PCA.
 
-*(Add your exported top-15 XGBoost feature importance plot here after running Cell 17, e.g., `![Feature Importance](assets/feature_importance.png)`.)*
+![Feature Importance](feature_importance.png)
 
 ---
 
@@ -120,7 +118,7 @@ The trained preprocessing + XGBoost pipeline is saved to `hotel_cancellation_xgb
 import joblib
 import pandas as pd
 
-# Load the complete fitted pipeline
+## Load the complete fitted pipeline
 pipeline = joblib.load("hotel_cancellation_xgboost_pipeline.joblib")
 
 # Example: score a single incoming booking (must match training feature columns)
@@ -133,3 +131,29 @@ prediction = int(cancel_probability >= 0.50)
 
 print(f"Predicted Cancellation Probability: {cancel_probability:.2%}")
 print(f"Predicted Class: {'Canceled' if prediction == 1 else 'Not Canceled'}")
+```
+---
+
+## Limitations
+
+* **Historical Dataset Scope:** The dataset covers bookings from 2015–2017 and may not reflect post-2020 booking lead times or modern OTA cancellation policies.
+* **No External Context:** Weather, local events, macroeconomic shifts, and competitor pricing are not included.
+* **Default Decision Threshold:** The baseline pipeline uses a `0.50` probability cutoff; real deployment requires calibrating the threshold against actual room revenue vs. relocation cost.
+* **Limited Hyperparameter Tuning:** Models (`Logistic Regression`, `Random Forest`, and `XGBoost`) were evaluated with baseline/starter settings rather than a full grid or randomized search.
+* **Missing Operational Data:** True cancellation costs (empty room revenue loss vs. overbooking relocation cost) are not present in the dataset, so business impact is estimated indirectly via classification metrics.
+
+## Future Work
+
+- [ ] Build a **Streamlit web app** where users enter booking details and receive real-time cancellation risk scores with high-risk warnings.
+- [ ] Tune hyperparameters for all models using **GridSearchCV**, **RandomizedSearchCV**, or **Optuna** inside nested cross-validation.
+- [ ] Optimize the **classification threshold** directly against a business cost matrix (`missed room revenue` vs. `overbooking relocation cost`).
+- [ ] Add **SHAP explainability** plots so revenue managers can see *why* a specific booking is flagged as high risk.
+- [ ] Deploy the saved `hotel_cancellation_xgboost_pipeline.joblib` pipeline as a lightweight **FastAPI** endpoint.
+
+# Tech Stack
+
+* **Language:** Python 3.10+
+* **Data and visualization:** NumPy, pandas, Matplotlib, seaborn
+* **Machine learning:** scikit-learn (Dummy, Logistic Regression, Random Forest), XGBoost
+* **Model persistence:** joblib
+* **Environment:** Jupyter Notebook, Visual Studio Code
